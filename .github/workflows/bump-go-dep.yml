@@ -148,7 +148,7 @@ jobs:
       - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         if: steps.check.outputs.from
         with:
-          token: ${{ github.token }}
+          token: ${{ secrets.BUMP_GO_DEP_PAT }}
           base: ${{ matrix.branch }}
           branch: bump-go-dep/${{ matrix.branch }}/${{ inputs.module }}-${{ inputs.version }}
           # Commit only dependency files
