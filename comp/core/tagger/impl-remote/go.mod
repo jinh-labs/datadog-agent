@@ -30,7 +30,7 @@ require (
 	github.com/DataDog/datadog-agent/pkg/util/grpc v0.85.5
 	github.com/DataDog/datadog-agent/pkg/util/http v0.85.5
 	github.com/DataDog/datadog-agent/pkg/util/system v0.85.5
-	github.com/cenkalti/backoff/v7 v7.0.0
+	github.com/cenkalti/backoff/v7 v7.0.3
 	github.com/google/uuid v1.6.0
 	github.com/mdlayher/vsock v1.3.0
 	github.com/stretchr/testify v1.12.1
