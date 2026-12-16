@@ -86,6 +86,8 @@ jobs:
         if: steps.check.outputs.from
         run: |
           dda inv -- -e modules.for-each "go get $MODULE@$VERSION"
+          # The first tidy does not always clean everything, so run it twice
+          dda inv -- -e tidy
           dda inv -- -e tidy
           # Delete empty go.sum files
           git ls-files --others --exclude-standard -- '*go.sum' | while read -r f; do [ -s "$f" ] || rm "$f"; done
@@ -104,14 +106,13 @@ jobs:
           before="$(git diff; git status --porcelain)"
           dda inv -- -e tidy
           git checkout -- MODULE.bazel.lock
-          [ "$before" = "$(git diff; git status --porcelain)" ] || fail "tidy is not idempotent"
+          [ "$before" = "$(git diff; git status --porcelain)" ] || { git status --short; fail "tidy is not idempotent"; }
 
           # Each workspace module is tidy and resolves the target version or higher
           for d in $(go list -m -f '{{.Dir}}'); do
             m="${d#"$PWD"/}"
             go mod tidy -C "$d" -diff > /dev/null 2>&1 || fail "not tidy: $m"
-            grep -qs "^$MODULE v[^ ]* h1:" "$d/go.sum" || continue
-            v="$(GOWORK=off go list -C "$d" -m -f '{{.Version}}' "$MODULE")"
+            v="$(grep -oE "^(require)?[[:space:]]+${MODULE//./\\.} v[^ ]+" "$d/go.mod" | grep -oE 'v[^ ]+$')" || continue
             [ "$(printf '%s\n' "$v" "$VERSION" | sort -V | head -1)" = "$VERSION" ] || fail "$m resolves $v"
           done
 
